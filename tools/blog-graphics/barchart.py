@@ -2,7 +2,7 @@
 {title, kicker, subtitle, unit, rows:[[label, value, kind]], ref:{value,label}, source, w, h}
 kind: "nat" (UK / region, navy), "focus" (Stoke / county, gold), "" (district, light gold)."""
 import json, sys, html, pathlib
-FONTS = pathlib.Path(r"C:/Users/golde/IONOS HiDrive/MR.GREY/My Claude/GVN Website/assets/fonts")
+FONTS = pathlib.Path(__file__).resolve().parents[2] / "assets" / "fonts"
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 mx = max(max(r[1] for r in d["rows"]), d.get("ref", {}).get("value", 0)) * 1.12
 e = html.escape
