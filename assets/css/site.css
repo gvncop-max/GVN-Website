@@ -845,6 +845,8 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .agr-cancel-p { margin-top: 12px; }
 .agr-cancel-p textarea { width: 100%; margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--cream-2); border-radius: 10px; font: inherit; background: #fff; }
 .agr-done { border-color: var(--gold-line); }
+/* Deal agreement page (/deal-agreement/): the red draft stamp, as on the PDFs. */
+.agr-stamp { display: inline-block; margin: 0 0 14px; padding: 4px 10px; border: 2px solid #b3261e; border-radius: 6px; color: #b3261e; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; font-size: .9rem; }
 
 /* Print (and the privacy policy PDF, which is printed from its page):
    the document only, no menu, hero photo, footer or download box. */

@@ -752,6 +752,174 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     load();
   }
 
+  /* ---- Your deal agreement (/deal-agreement/?t=...) ----
+     The single deal page: the Single Deal Sourcing Agreement or the NDA made
+     in GVN Ops. Read it, and accept it where online acceptance is on. Goes
+     through the single-deal function with the link's token; nothing is decided
+     here. Separate from /agreement/ (the packages), which it must not touch.
+     Text is set with textContent, never innerHTML: the names come from the
+     database. */
+  var dealBox = document.getElementById("deal-agreement");
+  if (dealBox) setupDealAgreement(dealBox);
+
+  function setupDealAgreement(box) {
+    var FN = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/single-deal";
+    var EMAIL = "invest@gvnestateinvest.com";
+    var token = new URLSearchParams(location.search).get("t") || "";
+    var loadedAt = 0;
+    function h(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function clear() { while (box.firstChild) box.removeChild(box.firstChild); }
+    function money(n) {
+      return "£" + Math.round(Number(n) || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 });
+    }
+    function day(iso) {
+      var d = new Date(iso);
+      if (!iso || isNaN(d)) return "";
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+    }
+    function call(action) {
+      return fetch(FN, { method: "POST", headers: { "Content-Type": "application/json" },
+                         body: JSON.stringify({ action: action, token: token }) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            j = j || {};
+            j._status = r.status;
+            if (!r.ok && !j.error) j.error = "Something went wrong.";
+            return j;
+          });
+        })
+        .catch(function () { return { _status: 0, error: "We could not reach our server. Please check your connection and try again." }; });
+    }
+    function contactLine(before) {
+      var p = h("p", null, before);
+      var a = h("a", null, EMAIL);
+      a.href = "mailto:" + EMAIL;
+      p.appendChild(a);
+      p.appendChild(document.createTextNode("."));
+      return p;
+    }
+    function notValid() {
+      clear();
+      var c = h("div", "agr-card");
+      c.appendChild(h("h2", null, "This link is not valid"));
+      c.appendChild(contactLine("Please use the link in our most recent email, or contact us at "));
+      box.appendChild(c);
+    }
+    function failed(msg) {
+      clear();
+      var c = h("div", "agr-card");
+      c.appendChild(h("h2", null, "We could not open this agreement"));
+      c.appendChild(h("p", null, msg || "Something went wrong."));
+      c.appendChild(contactLine("If this keeps happening, contact us at "));
+      box.appendChild(c);
+    }
+    function pdfLink(v) {
+      var a = h("a", "btn btn--ghost", "Read the agreement (PDF)");
+      a.href = v.pdf_url; a.target = "_blank"; a.rel = "noopener";
+      /* The PDF link is short-lived: if the page has been open a while, get a
+         fresh one first. The tab is opened during the click so it is not
+         blocked as a pop-up. */
+      a.addEventListener("click", function (e) {
+        if (Date.now() - loadedAt < 5 * 60 * 1000) return;
+        e.preventDefault();
+        var w = window.open("about:blank", "_blank");
+        call("view").then(function (n) {
+          if (n && n.pdf_url) {
+            v.pdf_url = a.href = n.pdf_url; loadedAt = Date.now();
+            if (w) { w.opener = null; w.location.href = n.pdf_url; } else { location.href = n.pdf_url; }
+          } else if (w) { w.close(); }
+        });
+      });
+      return a;
+    }
+    function render(v, justAccepted) {
+      clear();
+      var deal = v.kind === "single_deal";
+      var name = v.company_name || "Your company";
+      var c = h("div", "agr-card");
+      c.appendChild(h("p", "eyebrow", "Agreement " + (v.reference || "")));
+      c.appendChild(h("h2", null, v.title || (deal ? "Single Deal Sourcing Agreement" : "Non-Disclosure Agreement")));
+      if (v.draft && v.stamp) c.appendChild(h("p", "agr-stamp", v.stamp));
+      var facts = h("dl", "agr-facts");
+      var rows = [["Company", v.company_name]];
+      if (deal) {
+        rows.push(["Property", v.property]);
+        if (v.agreed_price != null) rows.push(["Agreed price", money(v.agreed_price)]);
+        if (v.fee != null) rows.push(["Fixed fee", money(v.fee)]);
+      }
+      if (v.sent_at) rows.push(["Sent", day(v.sent_at)]);
+      rows.forEach(function (r) {
+        if (!r[1]) return;
+        facts.appendChild(h("dt", null, r[0])); facts.appendChild(h("dd", null, r[1]));
+      });
+      c.appendChild(facts);
+      if (v.pdf_url) c.appendChild(pdfLink(v));
+      box.appendChild(c);
+
+      var act = h("div", "agr-card");
+      if (v.status === "cancelled") {
+        act.className = "agr-card agr-done";
+        act.appendChild(h("h2", null, "This agreement was cancelled"));
+        act.appendChild(contactLine("It can no longer be accepted. If you have a question about it, contact us at "));
+      } else if (v.status === "accepted" || v.accepted_at) {
+        act.className = "agr-card agr-done";
+        act.appendChild(h("h2", null, justAccepted ? "Thank you, your acceptance is recorded" : "This agreement has been accepted"));
+        act.appendChild(h("p", null, name + " accepted this agreement on " + day(v.accepted_at) + "."));
+        if (justAccepted) act.appendChild(h("p", null, "We will be in touch about the next steps. Keep the link in our email if you want to read the agreement again."));
+      } else if (v.status === "sent" && v.online_accept) {
+        act.appendChild(h("h2", null, "Accept the agreement"));
+        act.appendChild(h("p", null, "Please read the agreement first. No signature is needed: pressing I accept records the acceptance, with the date and time."));
+        act.appendChild(h("p", null, "By pressing I accept, " + name + " agrees to the " + (v.title || "agreement") + " (reference " + (v.reference || "") + ")."));
+        var lab = h("label", "agr-check");
+        var cb = document.createElement("input"); cb.type = "checkbox";
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(" I have read the agreement and I accept its terms."));
+        act.appendChild(lab);
+        var go = h("button", "btn btn--gold", "I accept");
+        go.type = "button"; go.disabled = true;
+        cb.addEventListener("change", function () { go.disabled = !cb.checked; });
+        var msg = h("p", "agr-note");
+        go.addEventListener("click", function () {
+          go.disabled = true; cb.disabled = true; go.textContent = "Recording…";
+          call("accept").then(function (r) {
+            if (r && r.ok) {
+              v.status = "accepted"; v.accepted_at = r.accepted_at || new Date().toISOString();
+              render(v, true);
+            } else if (r && r._status === 409) {
+              load();
+            } else {
+              go.disabled = false; cb.disabled = false; go.textContent = "I accept";
+              msg.textContent = (r && r.error) || "Something went wrong. Please try again.";
+            }
+          });
+        });
+        act.appendChild(go);
+        act.appendChild(msg);
+      } else if (v.status === "sent") {
+        act.appendChild(h("h2", null, "How to accept"));
+        act.appendChild(h("p", null, "To accept, reply to our email confirming you accept, or sign and return it."));
+      } else {
+        act.appendChild(contactLine("This agreement is not ready to accept yet. If you have a question, contact us at "));
+      }
+      box.appendChild(act);
+      if (justAccepted) { try { act.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+    }
+    function load() {
+      call("view").then(function (v) {
+        if (v && v._status === 200 && v.kind) { loadedAt = Date.now(); render(v, false); }
+        else if (v && (v._status === 404 || v._status === 400)) notValid();
+        else failed(v && v.error);
+      });
+    }
+    if (!/^[0-9a-f-]{36}$/i.test(token)) { notValid(); return; }
+    load();
+  }
+
   /* ------------------------------------------------ 3. a reply to a letter
      The QR code opens /letter?c=CODE&s=q; the printed link is /letter, where
      the code is typed. The code is sent once, then taken out of the address
