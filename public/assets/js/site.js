@@ -138,9 +138,56 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     form.setAttribute("novalidate", "novalidate");
     if (form.getAttribute("data-save") === "first-step") { form.draft = readDraft(form); setupWarm(form); }
     var stepper = setupSteps(form, status);
+    var nextButton = form.querySelector(".form-next");
+    var nextText = nextButton ? nextButton.textContent : "";
+
+    /* Back from the next page (the calendar) after a sent form: from the
+       back-forward cache (the page exactly as it was left, thank-you and all)
+       or reloaded (the browser may refill the boxes). Either way the form
+       comes back clean, as for a new visitor: empty, step 1, no message,
+       buttons on, no draft token, no security box. "pageshow" fires on both,
+       after the browser has refilled anything. */
+    function cleanAfterSent() {
+      clearTimeout(form.leaveTimer);
+      form.leaving = false;
+      form.sending = false;
+      form.draftDone = false;
+      form.draftSaved = "";
+      form.draftPending = "";
+      form.draftChain = null;
+      form.draftGen = (form.draftGen || 0) + 1;  // a save still on its way is ignored
+      form.warm = null;
+      form.warmCount = 0;
+      form.uploadTicket = "";
+      form.photoNote = "";
+      dropDraft(form);
+      var box = form.querySelector(".form-captcha");
+      if (box) {
+        if (window.turnstile && box.tsId !== undefined && box.tsId !== null) {
+          try { window.turnstile.remove(box.tsId); } catch (e) { /* already gone */ }
+        }
+        box.tsId = null;
+        box.innerHTML = "";
+      }
+      clearErrors(form);
+      form.reset();  // the stepper's reset listener goes back to step 1
+      show(status, "", "");
+      Array.prototype.forEach.call(form.querySelectorAll("button"), function (b) { b.disabled = false; });
+      if (button) { button.textContent = buttonText; }
+      if (nextButton) { nextButton.textContent = nextText; }
+    }
+    window.addEventListener("pageshow", function () {
+      var sent = false;
+      try {
+        sent = sessionStorage.getItem(sentKey(form)) === "1";
+        sessionStorage.removeItem(sentKey(form));
+      } catch (e) { /* bfcache case only */ }
+      if (form.leaving || sent) { cleanAfterSent(); }
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (form.leaving || form.sending) { return; }  // already sent, or sending
       // Enter in a box on an earlier step submits the form; treat it as Next,
       // so step 1 is still saved and nothing is skipped.
       if (stepper && !stepper.onLast()) { stepper.next(); return; }
@@ -238,8 +285,10 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
         show(status, "err", (err && err.say) || form.getAttribute("data-error") ||
           "Sorry, that didn't go through. Please try again, or email info@gvnestateinvest.com or call 01782 938 111.");
       }).then(function () {
-        if (button) { button.disabled = false; button.textContent = buttonText; }
         form.sending = false;
+        if (button) { button.textContent = buttonText; }
+        if (form.leaving) { return; }  // sent: the buttons stay off until the next page
+        if (button) { button.disabled = false; }
       });
     });
   }
@@ -654,6 +703,8 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var code = campaignCode();
     if (code) { fields["Campaign code"] = code; }
     var key = form.getAttribute("data-form");
+    var gen = form.draftGen || 0;  // changes when the form is cleaned after a send
+    var current = function () { return gen === (form.draftGen || 0); };
 
     var start = function () {
       return saveToken(form).then(function (token) {
@@ -665,6 +716,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
         return res.json();
       }).then(function (j) {
         if (!j || typeof j.draft !== "string" || !j.draft) { throw new Error("no draft"); }
+        if (!current()) { return; }
         holdDraft(form, j.draft, j.draft_expires);
         form.draftSaved = sig;
       });
@@ -674,7 +726,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
       var draft = liveDraft(form);
       if (!draft) { return start(); }
       return send({ form: key, save: "update", draft: draft, fields: fields }).then(function (res) {
-        if (res.ok) { form.draftSaved = sig; return; }
+        if (res.ok) { if (current()) { form.draftSaved = sig; } return; }
         return res.json().catch(function () { return {}; }).then(function (j) {
           // The token ran out or is not known: a new lead, from the start.
           if (res.status === 403 && j && j.code === "draft") { dropDraft(form); return start(); }
@@ -701,10 +753,20 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     form.draftDone = true;
     form.draftSaved = "";
     dropDraft(form);
-    form.reset();
+    if (!go) { form.reset(); return; }
+    // On its way to the next page (Valentine, 30 Nov 2026: the strategy form
+    // flashed back to step 1 before the calendar, because the reset here sent
+    // it to the first step). So no reset and no change of step: the thank-you
+    // stays where it is, with every button off so nothing is sent twice. The
+    // form is cleared when the visitor comes back to it (cleanAfterSent).
+    form.leaving = true;
+    try { sessionStorage.setItem(sentKey(form), "1"); } catch (e) { /* the bfcache case still works */ }
+    Array.prototype.forEach.call(form.querySelectorAll("button"), function (b) { b.disabled = true; });
     // Long enough to read the photo note before the thank-you page.
-    if (go) { setTimeout(function () { location.assign(go); }, note ? 9000 : 1200); }
+    form.leaveTimer = setTimeout(function () { location.assign(go); }, note ? 9000 : 1200);
   }
+
+  function sentKey(form) { return "gvn-sent:" + form.getAttribute("data-form"); }
 
   function show(el, kind, text) {
     if (!el) { return; }
