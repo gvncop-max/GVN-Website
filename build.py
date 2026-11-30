@@ -189,7 +189,7 @@ DOC_HEAD = """<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a111d">
 """
 
@@ -223,7 +223,7 @@ def header(active):
     return """<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="GVN Estate Invest home"><img src="/assets/img/logo-gold.webp" alt="GVN Estate Invest" width="560" height="119"></a>
+    <a class="brand" href="/" aria-label="GVN Estate Invest home"><img src="/assets/img/logo-gold.webp" alt="GVN Estate Invest" width="560" height="119" fetchpriority="high"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">%s%s<span>Menu</span></button>
     <nav id="site-nav" class="nav" aria-label="Main">
       %s
@@ -421,6 +421,12 @@ def page_html(meta, body):
     og_image = SITE + meta.get("og_image", "/assets/img/og-card.jpg")
     robots = '<meta name="robots" content="noindex, follow">\n' if meta.get("noindex") else ""
     extra_ld = meta.get("jsonld_extra", "") + page_ld(meta) + faq_ld(body)
+    preload_img = meta.get("preload_img", "")
+    # The faint photo behind an inner page's heading is that page's largest
+    # paint on a phone (Lighthouse, 30 Nov 2026): fetch it with the CSS, not after.
+    if not preload_img and 'class="hero hero--page"' in body:
+        preload_img = '<link rel="preload" as="image" href="/assets/img/hero-texture.webp" fetchpriority="high">'
+
     head = """<title>%(title)s</title>
 <meta name="description" content="%(desc)s">
 <link rel="canonical" href="%(canonical)s">
@@ -443,7 +449,7 @@ def page_html(meta, body):
 %(orgld)s
 %(extra_ld)s""" % dict(title=esc(title), desc=esc(desc), canonical=canonical, robots=robots,
                        ogtype=meta.get("og_type", "website"), og_image=og_image, orgld=org_jsonld(),
-                       extra_ld=extra_ld, preload_img=meta.get("preload_img", ""), og_extra=meta.get("og_extra", ""))
+                       extra_ld=extra_ld, preload_img=preload_img, og_extra=meta.get("og_extra", ""))
     return "%s%s\n</head>\n<body>\n%s\n<main id=\"main\">\n%s\n</main>\n%s\n</body>\n</html>\n" % (
         DOC_HEAD, head, header(meta.get("nav", "")), body.strip(), footer())
 
@@ -542,10 +548,74 @@ def nice_date(dt):
     return "%d %s %d" % (dt.day, dt.strftime("%B"), dt.year)
 
 
-def post_card(p, heading="h2"):
+# ---------------------------------------------------------------- phone-sized copies
+# A post card is about 360px wide and a post photo at most 660px, but the
+# photos are 1100-1200px (30 Nov 2026 mobile pass: Lighthouse counted 628 KB
+# too much on the blog index alone). Each such image also gets a 640px copy
+# in assets/img/w640/, committed like the rest (the live site has no build
+# step), made here when Pillow is installed; without a copy the image simply
+# has no srcset. Same picture, only smaller, so the picture rules (never
+# reuse an image) are untouched.
+SMALL_W = 640
+
+
+def small_copy(src):
+    """'/assets/img/blog/x.webp' -> '/assets/img/w640/blog/x.webp' if it
+    exists or can be made now; None for anything already small."""
+    if not src.startswith("/assets/img/") or src.startswith("/assets/img/w640/") or not src.endswith(".webp"):
+        return None
+    rel = src[len("/assets/img/"):]
+    full = ROOT / "assets" / "img" / rel
+    small = ROOT / "assets" / "img" / "w640" / rel
+    if not small.exists():
+        try:
+            from PIL import Image
+        except ImportError:
+            return None
+        if not full.exists():
+            return None
+        with Image.open(full) as im:
+            if im.width <= SMALL_W + 80:
+                return None
+            small.parent.mkdir(parents=True, exist_ok=True)
+            im.resize((SMALL_W, round(im.height * SMALL_W / im.width)), Image.LANCZOS).save(
+                small, "WEBP", quality=80, method=6)
+        # assets/ may already be in public/: put the new copy there too.
+        if (PUBLIC / "assets").exists():
+            dest = PUBLIC / "assets" / "img" / "w640" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(small, dest)
+    return "/" + small.relative_to(ROOT).as_posix()
+
+
+def srcset(src, width):
+    s = small_copy(src)
+    return ' srcset="%s %dw, %s %sw"' % (s, SMALL_W, src, width) if s else ""
+
+
+CARD_SIZES = ' sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1000px) calc(50vw - 44px), 384px"'
+POST_IMG_SIZES = ' sizes="(max-width: 700px) calc(100vw - 32px), 660px"'
+
+
+def with_srcset(body, sizes=None):
+    """Give every large <img> under /assets/img/ its 640px copy as a srcset.
+    Needs a sizes: the one on the tag (page sources say how wide the image
+    shows), or `sizes` here (post photos). Tags with a srcset are left."""
+    def add(m):
+        tag, src = m.group(0), m.group(1)
+        w = re.search(r'\bwidth="(\d+)"', tag)
+        has_sizes = re.search(r'\bsizes="', tag)
+        if "srcset=" in tag or not w or not (has_sizes or sizes) or not small_copy(src):
+            return tag
+        extra = srcset(src, w.group(1)) + ("" if has_sizes else sizes)
+        return tag.replace('src="%s"' % src, 'src="%s"%s' % (src, extra), 1)
+    return re.sub(r'<img\b[^>]*\bsrc="(/assets/img/[^"]+\.webp)"[^>]*>', add, body)
+
+
+def post_card(p, heading="h2", eager=False):
     cats = ", ".join(CAT_NAMES.get(c, n) for c, n in p["categories"])
     return """<article class="post-card">
-  <a href="/post/%(slug)s" tabindex="-1" aria-hidden="true"><img src="%(cover)s" alt="" width="%(w)s" height="%(h)s" loading="lazy" decoding="async"></a>
+  <a href="/post/%(slug)s" tabindex="-1" aria-hidden="true"><img src="%(cover)s"%(srcset)s alt="" width="%(w)s" height="%(h)s"%(loading)s decoding="async"></a>
   <div class="body">
     <p class="meta"><time datetime="%(iso)s">%(date)s</time><span>%(rt)s</span></p>
     <%(hx)s><a href="/post/%(slug)s">%(title)s</a></%(hx)s>
@@ -553,6 +623,8 @@ def post_card(p, heading="h2"):
     %(cats)s
   </div>
 </article>""" % dict(slug=p["slug"], cover=p["cover"], w=p["cover_w"], h=p["cover_h"], iso=p["dt"].date().isoformat(),
+                     srcset=(srcset(p["cover"], p["cover_w"]) + CARD_SIZES) if small_copy(p["cover"]) else "",
+                     loading="" if eager else ' loading="lazy"',
                      date=nice_date(p["dt"]), rt=esc(p["readtime"]), title=esc(p["title"]), hx=heading,
                      desc=esc(short(p["description"], 190)),
                      cats=('<p class="meta" style="margin-top:auto">%s</p>' % esc(cats)) if cats else "")
@@ -588,7 +660,7 @@ def build_blog():
 </div></section>"""
     body = hero % ("The Provenance Pulse", intro) + """
 <section class="section"><div class="wrap">%s<div class="post-grid">%s</div></div></section>""" % (
-        cat_nav(None), "".join(post_card(p) for p in POSTS))
+        cat_nav(None), "".join(post_card(p, eager=i < 3) for i, p in enumerate(POSTS)))
     blog_ld = {"@context": "https://schema.org", "@type": "Blog", "@id": SITE + "/provenance-pulse#blog",
                "name": "The Provenance Pulse", "url": SITE + "/provenance-pulse", "inLanguage": "en-GB",
                "publisher": {"@id": SITE + "/#organization"},
@@ -604,7 +676,7 @@ def build_blog():
         posts = [p for p in POSTS if slug in [c for c, _ in p["categories"]]]
         body = hero % (esc(name), "Articles from The Provenance Pulse filed under %s." % esc(name)) + """
 <section class="section"><div class="wrap">%s<div class="post-grid">%s</div></div></section>""" % (
-            cat_nav(slug), "".join(post_card(p) for p in posts))
+            cat_nav(slug), "".join(post_card(p, eager=i < 3) for i, p in enumerate(posts)))
         path = "/provenance-pulse/categories/" + slug
         write(path, page_html({"path": path, "nav": "pulse",
                                "title": "%s | The Provenance Pulse | GVN Estate Invest" % name,
@@ -732,7 +804,10 @@ def tidy_post(body):
     if "<h2" not in body:
         shift = {"3": "2", "4": "3", "5": "4", "6": "5"}
         body = re.sub(r"<(/?)h([3-6])(?=[ >])", lambda m: "<" + m.group(1) + "h" + shift[m.group(2)], body)
-    return re.sub(r"(<table>.*?</table>)", lambda m: '<div class="table-wrap">' + m.group(1) + "</div>", body, flags=re.S)
+    body = re.sub(r"(<table>.*?</table>)", lambda m: '<div class="table-wrap">' + m.group(1) + "</div>", body, flags=re.S)
+
+    # A phone-sized copy beside every full-size post image (see small_copy).
+    return with_srcset(body, POST_IMG_SIZES)
 
 
 # ---------------------------------------------------------------- misc output
@@ -786,7 +861,7 @@ def main():
     sitemap = []
     for f in sorted((SRC / "pages").glob("*.html")):
         meta, body = read_source(f)
-        body = expand_tokens(body, meta)
+        body = with_srcset(expand_tokens(body, meta))
         text = page_html(meta, body)
         if meta["path"] == "/404.html":
             (PUBLIC / "404.html").write_text(text, encoding="utf-8")
