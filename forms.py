@@ -334,8 +334,11 @@ def write_forms_md(path):
            "turnstile}` answered `{ok:true, draft, draft_expires}`; with a token, `{form, save:\"update\", draft, "
            "fields:{the same}}` answered `{ok:true}`. An update refused 403 with code `draft` drops the token and starts again.",
            "  - The save never holds the visitor up: Next shows \"Saving…\" and moves to step 2 when the save answers, "
-           "after 12 seconds, or on any failure, whichever is first, with no error shown (the final submit carries everything "
-           "anyway). A late answer still keeps its token. A second save waits for the one before it, so going back and "
+           "after 4 seconds, or on any failure, whichever is first, with no error shown (the final submit carries everything "
+           "anyway); a slower save carries on in the background. A late answer still keeps its token. The Turnstile check "
+           "for the start is pre-warmed: it begins on the first focus or input in a step-1 box, and the start uses that "
+           "token if it is under 4 minutes old and unused, otherwise a fresh one (at most two pre-warms per page view; the "
+           "box is still removed once it answers). A second save waits for the one before it, so going back and "
            "changing a detail updates the same lead instead of starting another. Honeypot filled: nothing is saved.",
            "  - The token (never the answers) is kept in memory and in sessionStorage under `gvn-draft:<form key>` with its "
            "expiry (at most 7 days), so a reload in the same tab still updates the same lead; cleared when the form is sent.",

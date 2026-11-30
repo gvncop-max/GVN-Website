@@ -136,7 +136,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var buttonText = button ? button.textContent : "";
 
     form.setAttribute("novalidate", "novalidate");
-    if (form.getAttribute("data-save") === "first-step") { form.draft = readDraft(form); }
+    if (form.getAttribute("data-save") === "first-step") { form.draft = readDraft(form); setupWarm(form); }
     var stepper = setupSteps(form, status);
 
     form.addEventListener("submit", function (e) {
@@ -176,6 +176,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
       if (code) { payload.fields["Campaign code"] = code; }
 
       if (button) { button.disabled = true; button.textContent = "Sending…"; }
+      form.sending = true;
       show(status, "busy", "Sending…");
 
       // A step-1 save still on its way is waited for (not for ever), so this
@@ -238,6 +239,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
           "Sorry, that didn't go through. Please try again, or email info@gvnestateinvest.com or call 01782 938 111.");
       }).then(function () {
         if (button) { button.disabled = false; button.textContent = buttonText; }
+        form.sending = false;
       });
     });
   }
@@ -502,8 +504,9 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
         return;
       }
       // Never a trap: on to step 2 when the save answers, fails, or takes
-      // longer than DRAFT_WAIT, whichever comes first. No error is shown for
-      // a save; the final send carries every answer anyway.
+      // longer than NEXT_WAIT, whichever comes first; a slow save carries on
+      // in the background. No error is shown for a save; the final send
+      // carries every answer anyway.
       var label = next.textContent;
       var moved = false;
       next.disabled = true;
@@ -518,7 +521,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
         go(to, true);
       };
       saving.then(move, move);
-      setTimeout(move, DRAFT_WAIT);
+      setTimeout(move, NEXT_WAIT);
     });
     back.addEventListener("click", function () {
       clearErrors(form);
@@ -546,9 +549,55 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
      kept in this tab only, with its expiry, never the answers themselves. The
      contract is in forms.md. A save never shows an error: if it fails, the
      final send simply goes as it always has. */
-  var DRAFT_WAIT = 12000;
+  var DRAFT_WAIT = 12000;   // the final send waits this long for a save
+  var NEXT_WAIT = 4000;     // Next waits this long, then moves on
   var DRAFT_LIFE = 7 * 24 * 3600 * 1000;
   var DRAFT_LABELS = ["First name", "Last name", "Phone", "Email"];
+
+  /* Pre-warm (vance's tests, 30 Nov 2026: a real Turnstile token took 5.5 to
+     12 s, so Next sat on "Saving…"). The check starts in the background as
+     the visitor begins step 1, and the step-1 save uses that token if it is
+     under 4 minutes old and unused (a token works once, and lives five
+     minutes). At most two per page view: the first, and one more if the
+     first was used, failed or went stale. The box is still removed once it
+     answers (captchaToken does that). */
+  var WARM_AGE = 4 * 60 * 1000;
+
+  function setupWarm(form) {
+    var first = form.querySelector(".form-step[data-step='1']");
+    if (!first) { return; }
+    form.warmCount = 0;
+    var warm = function () {
+      var w = form.warm;
+      if (w && !w.used && (w.pending || (w.token && Date.now() - w.at < WARM_AGE))) { return; }
+      if (form.warmCount >= 2 || form.draftDone) { return; }
+      form.warmCount++;
+      w = form.warm = { token: "", at: 0, used: false, pending: true };
+      w.ready = captchaToken(form).then(function (t) {
+        w.token = t || "";
+        w.at = Date.now();
+        w.pending = false;
+      });
+    };
+    first.addEventListener("focusin", warm);
+    first.addEventListener("input", warm);
+  }
+
+  // The pre-warmed token if it is fresh and unused (waiting for one still on
+  // its way rather than drawing a second check over it); otherwise a new one.
+  function saveToken(form) {
+    // Once the final send has begun it makes its own check, and a second box
+    // drawn now would wipe its one, so a save without a usable pre-warmed
+    // token then goes without (site-form refuses it; the final send has it all).
+    var fresh = function () { return form.sending ? "" : captchaToken(form); };
+    var w = form.warm;
+    if (!w || w.used) { return Promise.resolve(fresh()); }
+    return w.ready.then(function () {
+      if (w.used || !w.token || Date.now() - w.at >= WARM_AGE) { return fresh(); }
+      w.used = true;
+      return w.token;
+    });
+  }
 
   function draftKey(form) { return "gvn-draft:" + form.getAttribute("data-form"); }
 
@@ -607,7 +656,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var key = form.getAttribute("data-form");
 
     var start = function () {
-      return captchaToken(form).then(function (token) {
+      return saveToken(form).then(function (token) {
         var body = { form: key, save: "start", fields: fields, page: location.pathname };
         if (token) { body.turnstile = token; }
         return send(body);
