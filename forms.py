@@ -16,19 +16,11 @@ import html
 ENDPOINT_NOTE = 'https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/site-form (constant FORM_ENDPOINT in assets/js/site.js)'
 
 CONSENT = "By clicking you consent to being contacted via Email & SMS"
-DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday (by appointment)"]
-TIMES = ["Morning (9 AM – 12 PM)", "Afternoon (12 PM – 3 PM)", "Late afternoon (3 PM – 6 PM)", "Any time"]
 
-AVAILABILITY = {
-    "legend": "When are You Available to Discuss",
-    "note": "A free 30-minute strategy call by phone. Our call hours are Monday–Friday, 9 AM – 6 PM, and Saturday by appointment. Tell us what generally suits you; on the next page you can book an exact time in our calendar.",
-    "fields": [
-        {"label": "Preferred days", "type": "checkboxes", "options": DAYS, "required": False, "new": True},
-        {"label": "Preferred time of day", "type": "select", "options": TIMES, "required": True, "placeholder": "Choose a time of day", "new": True},
-        {"label": "Preferred date", "type": "date", "required": False, "new": True,
-         "hint": "Optional. Leave blank if any day that week works."},
-    ],
-}
+# Valentine, 30 Nov 2026: the strategy-call forms no longer ask when suits
+# (preferred days, time of day, date). The Cal.com page they land on next
+# books the exact time, so asking first meant picking a time twice.
+CALENDAR_NEXT = "Next, you choose a time for your free 30-minute phone call in our calendar."
 
 FORMS = {
     "booking": {
@@ -43,7 +35,10 @@ FORMS = {
         "redirect": "/optinform/gv2mkhfkhkkhdkhjcd10ku",
         # Valentine, 5 Oct 2026: long forms put people off, so the strategy
         # call forms go one short step at a time. Same questions, same labels.
-        "steps": [("Your details", [0]), ("About you", [1]), ("When suits you", [2, 3])],
+        # 30 Nov 2026: two steps; the details from step 1 are saved to the CRM
+        # as the visitor moves on ("save_first_step", see site.js and forms.md).
+        "steps": [("Your details", [0]), ("About you", [1, 2])],
+        "save_first_step": True,
         "fieldsets": [
             {"legend": "Strategy Session: Please Provide The Following Details.", "fields": [
                 {"label": "First name", "type": "text", "required": True, "auto": "given-name", "placeholder": "First name"},
@@ -63,8 +58,7 @@ FORMS = {
                  "required": True, "full": True, "placeholder": "How Soon Are You Looking To Buy / Invest",
                  "options": ["Right Now - Ready to Go!", "Soon, Within the next Month or Two", "In The Next Few Months", "Just Enquiring"]},
             ]},
-            AVAILABILITY,
-            {"legend": None, "fields": [
+            {"legend": None, "note": CALENDAR_NEXT, "fields": [
                 {"label": CONSENT, "type": "checkbox", "required": False},
             ]},
         ],
@@ -78,7 +72,8 @@ FORMS = {
         "submit": "Request Strategy Session",
         "success": "Thank you. Your request has been received. Taking you to our calendar to pick a time…",
         "redirect": "/optinform/gv2mkhfkhkkhdkhjcd10ku",
-        "steps": [("Your details", [0]), ("About you", [1]), ("When suits you", [2, 3])],
+        "steps": [("Your details", [0]), ("About you", [1, 2])],
+        "save_first_step": True,
         "fieldsets": [
             {"legend": "Please Provide The Following Details", "fields": [
                 {"label": "First name", "type": "text", "required": True, "auto": "given-name", "placeholder": "First name"},
@@ -98,8 +93,7 @@ FORMS = {
                 {"label": "How Do You Plan To Finance Your Investment", "show": "How do you plan to finance your investment?",
                  "type": "text", "required": False, "full": True, "placeholder": "How Do You Plan To Finance Your Investment"},
             ]},
-            AVAILABILITY,
-            {"legend": None, "fields": [
+            {"legend": None, "note": CALENDAR_NEXT, "fields": [
                 {"label": CONSENT, "type": "checkbox", "required": True},
             ]},
         ],
@@ -257,7 +251,8 @@ def render_form(key):
             note = '<p class="legend-note">%s</p>' % _e(fs["note"]) if fs.get("note") else ""
             parts.append('<fieldset><legend>%s</legend>%s%s</fieldset>' % (_e(fs["legend"]), note, grid))
         else:
-            parts.append('<div style="margin-bottom:22px">%s</div>' % grid)
+            note = '<p class="legend-note">%s</p>' % _e(fs["note"]) if fs.get("note") else ""
+            parts.append('<div style="margin-bottom:22px">%s%s</div>' % (note, grid))
     # A stepped form wraps its fieldsets in steps. Without JavaScript every
     # step shows and the form works as one page; site.js shows one at a time.
     if spec.get("steps"):
@@ -270,6 +265,8 @@ def render_form(key):
     intro = '<p>%s</p>' % _e(spec["intro"]) if spec.get("intro") else ""
     note = '<p class="form-note">%s</p>' % _e(spec["note"]) if spec.get("note") else ""
     redirect = ' data-redirect="%s"' % spec["redirect"] if spec.get("redirect") else ""
+    if spec.get("save_first_step"):
+        redirect += ' data-save="first-step"'
     # The inbox this form belongs to: named under the form, and in the error
     # message if sending fails (investors: invest@, sellers: propertysales@).
     inbox = spec.get("email", "info@gvnestateinvest.com")
@@ -300,8 +297,8 @@ def write_forms_md(path):
            '{ "form": "<form key>", "fields": { "<exact label>": "<value>", ... }, "page": "/path/the/form/was/on", "turnstile": "<token>" }',
            "```",
            "",
-           "- `turnstile` (29 Oct 2026): a Cloudflare Turnstile token, made fresh for each send with the same widget (site key) as "
-           "the GVN apps' sign-in, `interaction-only`, and removed from the page once it answers. `site-form` verifies it with its "
+           "- `turnstile` (29 Oct 2026): a Cloudflare Turnstile token, made fresh for each send with the website's own widget (site key "
+           "0x4AAAAAAFs7_-3lbBBGLTd1 since 8 Nov 2026, never the GVN apps' one), `interaction-only`, and removed from the page once it answers. `site-form` verifies it with its "
            "`TURNSTILE_SECRET` secret (the version prepared on 1 Nov 2026 refuses with 503 when that secret is missing; the "
            "older one skipped the check). A sell-form submit with photos may send an upload `ticket` instead (below). Refusals carry a `code`: `captcha` (403/503) and `sender_limit` (429: more than 5 "
            "forms in 24 hours from one email or one IP); the form shows a message for each.",
@@ -323,9 +320,29 @@ def write_forms_md(path):
            "`which best describes you ?` becomes `whichbestdescribesyou?`, `How Soon Are You Looking To Buy` becomes "
            "`howsoonareyoulookingtobuy` and `How soon are you looking to buy / invest` becomes `howsoonareyoulookingtobuy/invest`. "
            "The new endpoint should map these explicitly rather than rely on the old `pick()` list.",
-           "- The Wix appointment picker (\"When are You Available to Discuss\", a 30-minute phone call) cannot be rebuilt on a "
-           "static site. It is replaced by three new fields: `Preferred days`, `Preferred time of day`, `Preferred date`. "
-           "A real calendar is a later decision.",
+           "- The Wix appointment picker (\"When are You Available to Discuss\") was first replaced by three fields, "
+           "`Preferred days`, `Preferred time of day` and `Preferred date`. **Those fields are gone since 30 Nov 2026** "
+           "(Valentine: the Cal.com page after the form books the exact time, so picking one on the form as well was twice). "
+           "The strategy-call forms (`booking`, `strategy_call_2`) now have two steps: 1 \"Your details\" (First name, Last name, "
+           "Phone, Email) and 2 \"About you\" (the Let's Get To Know You questions and the consent box, its wording and "
+           "required flag unchanged: required on `strategy_call_2`, not on `booking`). Older CRM leads may still carry "
+           "the three Preferred answers.",
+           "- Save after step 1 (strategy-call forms, `data-save=\"first-step\"` on the form, 30 Nov 2026), so a lead who "
+           "leaves before the end is not lost. `turnstile`, `draft` and `save` always go beside `fields`, never in it:",
+           "  - Next on step 1, once the step is valid and the four values differ from what was last saved: with no draft "
+           "token, `{form, save:\"start\", fields:{First name, Last name, Phone, Email, + Campaign code if any}, page, "
+           "turnstile}` answered `{ok:true, draft, draft_expires}`; with a token, `{form, save:\"update\", draft, "
+           "fields:{the same}}` answered `{ok:true}`. An update refused 403 with code `draft` drops the token and starts again.",
+           "  - The save never holds the visitor up: Next shows \"Saving…\" and moves to step 2 when the save answers, "
+           "after 12 seconds, or on any failure, whichever is first, with no error shown (the final submit carries everything "
+           "anyway). A late answer still keeps its token. A second save waits for the one before it, so going back and "
+           "changing a detail updates the same lead instead of starting another. Honeypot filled: nothing is saved.",
+           "  - The token (never the answers) is kept in memory and in sessionStorage under `gvn-draft:<form key>` with its "
+           "expiry (at most 7 days), so a reload in the same tab still updates the same lead; cleared when the form is sent.",
+           "  - Final submit with a token: the normal payload plus `draft` and no `turnstile`. Refused 403 with code "
+           "`draft` or `captcha`: sent once more with a fresh `turnstile` and no `draft`. With no token, as before. If a "
+           "save is still on its way, the submit waits for it (up to 12 seconds) first.",
+           "  - Refusal codes the visitor can see on the final submit include 429 `limit`.",
            "- File upload (`vendor_lead`), since 8 Oct 2026: the browser resizes large photos to 2400px, asks `site-form` for "
            "signed upload URLs (`{form, upload:[{type,size}]}`), PUTs each photo into the private `ops-media` bucket under "
            "`site-upload/`, then submits the form with `Attachments Files` = `[{path,name,type}]`. `site-form` keeps only paths "

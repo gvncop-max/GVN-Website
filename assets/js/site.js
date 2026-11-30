@@ -136,10 +136,14 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var buttonText = button ? button.textContent : "";
 
     form.setAttribute("novalidate", "novalidate");
+    if (form.getAttribute("data-save") === "first-step") { form.draft = readDraft(form); }
     var stepper = setupSteps(form, status);
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      // Enter in a box on an earlier step submits the form; treat it as Next,
+      // so step 1 is still saved and nothing is skipped.
+      if (stepper && !stepper.onLast()) { stepper.next(); return; }
       clearErrors(form);
 
       var firstBad = validate(form);
@@ -174,7 +178,11 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
       if (button) { button.disabled = true; button.textContent = "Sending…"; }
       show(status, "busy", "Sending…");
 
-      uploadPhotos(form, payload.form, status).then(function (photos) {
+      // A step-1 save still on its way is waited for (not for ever), so this
+      // send knows whether it holds a draft token for the lead already saved.
+      draftSettled(form).then(function () {
+        return uploadPhotos(form, payload.form, status);
+      }).then(function (photos) {
         if (photos.length) { payload.fields["Attachments Files"] = JSON.stringify(photos); }
         // The photo upload may have earned a ticket (site-form, Nov 2026): it
         // stands in for a second security token, which would mean a second
@@ -187,18 +195,36 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
           form.uploadTicket = "";
           return "";
         }
+        // The step-1 save's draft token does the same job on the strategy
+        // call forms: the visitor was checked when the save started.
+        var draft = liveDraft(form);
+        if (draft) {
+          payload.draft = draft;
+          return "";
+        }
         return captchaToken(form);
       }).then(function (token) {
         if (token) { payload.turnstile = token; }
         return send(payload);
       }).then(function (res) {
-        // A ticket refused (it ran out, the phone changed network on the
-        // way, or it was already used): once more, with a fresh token.
-        if (res.status !== 403 || !payload.ticket) { return res; }
-        delete payload.ticket;
-        return captchaToken(form).then(function (token) {
-          if (token) { payload.turnstile = token; }
-          return send(payload);
+        // A ticket or draft refused (it ran out, the phone changed network on
+        // the way, or it was already used): once more, with a fresh token.
+        if (res.status !== 403 || !(payload.ticket || payload.draft)) { return res; }
+        var again = function () {
+          delete payload.ticket;
+          delete payload.draft;
+          return captchaToken(form).then(function (token) {
+            if (token) { payload.turnstile = token; }
+            return send(payload);
+          });
+        };
+        if (payload.ticket) { return again(); }
+        return res.clone().json().catch(function () { return {}; }).then(function (j) {
+          if (j && (j.code === "draft" || j.code === "captcha")) {
+            dropDraft(form);
+            return again();
+          }
+          return res;
         });
       }).then(function (res) {
         if (res.ok) { finish(form, status); return; }
@@ -230,6 +256,9 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var link = form.querySelector(".form-inbox a");
     var inbox = link ? link.textContent : "info@gvnestateinvest.com";
     var code = j && j.code;
+    if (status === 429 && code === "limit") {
+      return "We can't take another request from this connection just now. Please try again later, or email " + inbox + " or call 01782 938 111.";
+    }
     if (status === 429 && code === "sender_limit") {
       return "You've already sent us 5 forms today, so we can't take another just now. We have your details and will be in touch. If it's urgent, email " + inbox + " or call 01782 938 111.";
     }
@@ -457,6 +486,7 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     }
 
     next.addEventListener("click", function () {
+      if (next.disabled) { return; }
       clearErrors(form);
       var bad = validate(steps[current]);
       if (bad) {
@@ -464,8 +494,31 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
         bad.focus();
         return;
       }
-      show(status, "", "");
-      go(current + 1, true);
+      var to = current + 1;
+      var saving = current === 0 && form.getAttribute("data-save") === "first-step" ? saveFirstStep(form) : null;
+      if (!saving) {
+        show(status, "", "");
+        go(to, true);
+        return;
+      }
+      // Never a trap: on to step 2 when the save answers, fails, or takes
+      // longer than DRAFT_WAIT, whichever comes first. No error is shown for
+      // a save; the final send carries every answer anyway.
+      var label = next.textContent;
+      var moved = false;
+      next.disabled = true;
+      next.textContent = "Saving…";
+      show(status, "busy", "Saving…");
+      var move = function () {
+        if (moved) { return; }
+        moved = true;
+        next.disabled = false;
+        next.textContent = label;
+        show(status, "", "");
+        go(to, true);
+      };
+      saving.then(move, move);
+      setTimeout(move, DRAFT_WAIT);
     });
     back.addEventListener("click", function () {
       clearErrors(form);
@@ -478,8 +531,115 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     return {
       showStepOf: function (el) {
         Array.prototype.forEach.call(steps, function (s, n) { if (s.contains(el)) { go(n, false); } });
-      }
+      },
+      onLast: function () { return current === steps.length - 1; },
+      next: function () { next.click(); }
     };
+  }
+
+  /* Save after step 1 (strategy-call forms, Valentine 30 Nov 2026): the name,
+     phone and email go to the CRM as the visitor moves on to step 2, so a lead
+     who wanders off is not lost; the final send fills in the rest. site-form
+     answers the first save with a draft token, and every later save and the
+     final send use it, so going back to change a detail (or reloading the
+     page) updates the same lead instead of making a second one. The token is
+     kept in this tab only, with its expiry, never the answers themselves. The
+     contract is in forms.md. A save never shows an error: if it fails, the
+     final send simply goes as it always has. */
+  var DRAFT_WAIT = 12000;
+  var DRAFT_LIFE = 7 * 24 * 3600 * 1000;
+  var DRAFT_LABELS = ["First name", "Last name", "Phone", "Email"];
+
+  function draftKey(form) { return "gvn-draft:" + form.getAttribute("data-form"); }
+
+  function readDraft(form) {
+    try {
+      var d = JSON.parse(sessionStorage.getItem(draftKey(form)) || "null");
+      if (d && typeof d.draft === "string" && d.draft && typeof d.expires === "number" && d.expires > Date.now()) { return d; }
+      sessionStorage.removeItem(draftKey(form));
+    } catch (e) { /* storage blocked: the token lives in memory only */ }
+    return null;
+  }
+
+  // draft_expires as an ISO date or a Unix time; never kept past 7 days.
+  function draftExpiry(v) {
+    var cap = Date.now() + DRAFT_LIFE;
+    var t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || "");
+    return isFinite(t) && t > 0 ? Math.min(t, cap) : cap;
+  }
+
+  function holdDraft(form, draft, expires) {
+    if (form.draftDone) { return; }  // a late answer after the form was sent
+    form.draft = { draft: draft, expires: draftExpiry(expires) };
+    try { sessionStorage.setItem(draftKey(form), JSON.stringify(form.draft)); } catch (e) { /* memory only */ }
+  }
+
+  function dropDraft(form) {
+    form.draft = null;
+    try { sessionStorage.removeItem(draftKey(form)); } catch (e) { /* nothing to clear */ }
+  }
+
+  function liveDraft(form) {
+    if (form.draft && !(form.draft.expires > Date.now())) { dropDraft(form); }
+    return form.draft ? form.draft.draft : "";
+  }
+
+  // The final send waits for a save still on its way, at most DRAFT_WAIT.
+  function draftSettled(form) {
+    if (!form.draftChain || !form.draftPending) { return Promise.resolve(); }
+    return Promise.race([form.draftChain, new Promise(function (ok) { setTimeout(ok, DRAFT_WAIT); })]);
+  }
+
+  // Returns a promise while a save is sent, or null when there is nothing to
+  // save (the same details as last time, or the honeypot is filled).
+  function saveFirstStep(form) {
+    var trap = form.querySelector("input[name=website]");
+    if (trap && trap.value) { return null; }
+    var fields = {};
+    DRAFT_LABELS.forEach(function (label) {
+      var el = form.querySelector("[data-label='" + label + "']");
+      fields[label] = el ? (el.value || "").trim() : "";
+    });
+    var sig = JSON.stringify(fields);
+    if (sig === form.draftSaved || sig === form.draftPending) { return null; }
+    var code = campaignCode();
+    if (code) { fields["Campaign code"] = code; }
+    var key = form.getAttribute("data-form");
+
+    var start = function () {
+      return captchaToken(form).then(function (token) {
+        var body = { form: key, save: "start", fields: fields, page: location.pathname };
+        if (token) { body.turnstile = token; }
+        return send(body);
+      }).then(function (res) {
+        if (!res.ok) { throw new Error("HTTP " + res.status); }
+        return res.json();
+      }).then(function (j) {
+        if (!j || typeof j.draft !== "string" || !j.draft) { throw new Error("no draft"); }
+        holdDraft(form, j.draft, j.draft_expires);
+        form.draftSaved = sig;
+      });
+    };
+    var run = function () {
+      if (sig === form.draftSaved) { return; }
+      var draft = liveDraft(form);
+      if (!draft) { return start(); }
+      return send({ form: key, save: "update", draft: draft, fields: fields }).then(function (res) {
+        if (res.ok) { form.draftSaved = sig; return; }
+        return res.json().catch(function () { return {}; }).then(function (j) {
+          // The token ran out or is not known: a new lead, from the start.
+          if (res.status === 403 && j && j.code === "draft") { dropDraft(form); return start(); }
+          throw new Error("HTTP " + res.status);
+        });
+      });
+    };
+
+    // One save at a time, in order: a second Next waits for the first, so it
+    // has the token and updates rather than starting another lead.
+    form.draftPending = sig;
+    form.draftChain = (form.draftChain || Promise.resolve()).then(run).catch(function () { /* the final send carries it */ })
+      .then(function () { if (form.draftPending === sig) { form.draftPending = ""; } });
+    return form.draftChain;
   }
 
   function finish(form, status) {
@@ -488,6 +648,10 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     show(status, "ok", (form.getAttribute("data-success") || "Thank you. We'll be in touch soon.") + (note ? " " + note : ""));
     var go = form.getAttribute("data-redirect");
     rememberForBooking(form);
+    // The draft token has done its job: forget it here and in this tab.
+    form.draftDone = true;
+    form.draftSaved = "";
+    dropDraft(form);
     form.reset();
     // Long enough to read the photo note before the thank-you page.
     if (go) { setTimeout(function () { location.assign(go); }, note ? 9000 : 1200); }
