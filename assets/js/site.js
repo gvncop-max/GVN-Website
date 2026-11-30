@@ -16,19 +16,40 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
   var nav = document.getElementById("site-nav");
   var header = document.querySelector(".site-header");
   if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
+    /* On a phone the open menu covers the page, so it behaves like a dialog
+       (30 Nov 2026 mobile pass): the page behind it does not scroll, Tab
+       stays inside it, and Esc, a tap outside it, or choosing a link closes
+       it. Widening the window past the phone layout closes it too. */
+    var menuOpen = function () { return nav.classList.contains("is-open"); };
+    var setMenu = function (open, refocus) {
+      nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       if (header) { header.classList.toggle("is-open", open); }
-    });
+      document.documentElement.classList.toggle("nav-locked", open);
+      if (!open && refocus) { toggle.focus(); }
+    };
+    toggle.addEventListener("click", function () { setMenu(!menuOpen(), false); });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-        if (header) { header.classList.remove("is-open"); }
-        toggle.focus();
-      }
+      if (!menuOpen()) { return; }
+      if (e.key === "Escape") { setMenu(false, true); return; }
+      if (e.key !== "Tab") { return; }
+      var items = [toggle].concat(Array.prototype.slice.call(nav.querySelectorAll("a[href]")));
+      var at = items.indexOf(document.activeElement);
+      if (e.shiftKey && at <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (!e.shiftKey && (at === items.length - 1 || at < 0)) { e.preventDefault(); items[0].focus(); }
     });
+    document.addEventListener("click", function (e) {
+      if (menuOpen() && header && !header.contains(e.target)) { setMenu(false, false); }
+    });
+    nav.addEventListener("click", function (e) {
+      if (menuOpen() && e.target.closest && e.target.closest("a[href]")) { setMenu(false, false); }
+    });
+    if (window.matchMedia) {
+      var phoneMenu = window.matchMedia("(max-width: 1060px)");
+      var leavePhone = function () { if (!phoneMenu.matches && menuOpen()) { setMenu(false, false); } };
+      if (phoneMenu.addEventListener) { phoneMenu.addEventListener("change", leavePhone); }
+      else if (phoneMenu.addListener) { phoneMenu.addListener(leavePhone); }
+    }
   }
 
   /* ---- 1b. Header turns solid once the page scrolls past the top ---- */
@@ -140,6 +161,19 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
     var stepper = setupSteps(form, status);
     var nextButton = form.querySelector(".form-next");
     var nextText = nextButton ? nextButton.textContent : "";
+
+    /* Enter in a box (Valentine's sign-in rule, applied to the forms, 30 Nov
+       2026): it first moves to the first required box still empty on this
+       step, in page order; only when every one is filled does it do what it
+       did before (Next on an earlier step, send on the last). Boxes for
+       several lines keep Enter for a new line. */
+    form.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) { return; }
+      var t = e.target;
+      if (!t || t.tagName !== "INPUT" || /^(checkbox|radio|file|submit|button|reset|hidden)$/.test(t.type) || t.name === "website") { return; }
+      var gap = firstGap(form.querySelector(".form-step.is-current") || form);
+      if (gap && gap !== t) { e.preventDefault(); gap.focus(); }
+    });
 
     /* Back from the next page (the calendar) after a sent form: from the
        back-forward cache (the page exactly as it was left, thank-you and all)
@@ -857,6 +891,18 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
       }
     });
     return first;
+  }
+
+  // The first required box in `scope`, in page order, that is still empty
+  // (an unticked required tick box counts). Only boxes the visitor can see.
+  function firstGap(scope) {
+    var controls = scope.querySelectorAll("input[required], select[required], textarea[required]");
+    for (var i = 0; i < controls.length; i++) {
+      var el = controls[i];
+      if (el.disabled || el.type === "hidden" || el.name === "website" || !el.getClientRects().length) { continue; }
+      if (el.type === "checkbox" ? !el.checked : !(el.value || "").trim()) { return el; }
+    }
+    return null;
   }
 
   function markError(el, msg) {

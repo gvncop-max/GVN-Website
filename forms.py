@@ -199,7 +199,27 @@ def _e(s):
     return html.escape(str(s), quote=True)
 
 
-def _field(key, n, f):
+# Phone keyboards (30 Nov 2026 mobile pass): what the Enter key says, and
+# capitals / spell-check where they get in the way. Labels are untouched.
+_CAPS = {"given-name": "words", "family-name": "words", "name": "words", "street-address": "words",
+         "address-level2": "words", "country-name": "words", "postal-code": "characters"}
+
+
+def _keyboard(f, last):
+    t = f["type"]
+    if t not in ("text", "email", "tel"):
+        return ""
+    out = ' enterkeyhint="%s"' % ("send" if last else "next")
+    if t == "email":
+        out += ' autocapitalize="off" spellcheck="false"'
+    elif t == "tel":
+        out += ' inputmode="tel"'
+    elif f.get("auto") in _CAPS:
+        out += ' autocapitalize="%s"' % _CAPS[f["auto"]]
+    return out
+
+
+def _field(key, n, f, last=False):
     fid = "%s-%d" % (key.replace("_", "-"), n)
     label = f["label"]
     show = f.get("show", label)
@@ -233,7 +253,7 @@ def _field(key, n, f):
         ctl = '<input type="file" class="file-input" %s accept="%s" multiple data-max="%d">' % (common, _e(f.get("accept", "")), f.get("max", 10))
     else:
         value = ' value="%s"' % _e(f["value"]) if f.get("value") else ""
-        ctl = '<input type="%s" %s%s%s%s>' % (t, common, ph, auto, value)
+        ctl = '<input type="%s" %s%s%s%s%s>' % (t, common, ph, auto, _keyboard(f, last), value)
     return '<div class="%s">%s%s%s</div>' % (cls, lab, ctl, hint)
 
 
@@ -241,11 +261,12 @@ def render_form(key):
     spec = FORMS[key]
     parts = []
     n = 0
+    boxes = [f for fs in spec["fieldsets"] for f in fs["fields"] if f["type"] in ("text", "email", "tel")]
     for fs in spec["fieldsets"]:
         inner = []
         for f in fs["fields"]:
             n += 1
-            inner.append(_field(key, n, f))
+            inner.append(_field(key, n, f, last=bool(boxes) and f is boxes[-1]))
         grid = '<div class="form-grid">%s</div>' % "".join(inner)
         if fs.get("legend"):
             note = '<p class="legend-note">%s</p>' % _e(fs["note"]) if fs.get("note") else ""
