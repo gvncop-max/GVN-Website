@@ -262,6 +262,24 @@ input, textarea { caret-color: var(--gold-deep); }
   .nav.is-open > *:nth-child(7) { animation-delay: .18s; }
 }
 @keyframes navIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Open phone menu (30 Nov 2026 mobile pass): the page behind it is dimmed and
+   held still; a tap on the dimmed part closes the menu (site.js). */
+html.nav-locked { overflow: hidden; }
+@media (max-width: 1060px) {
+  .nav { overscroll-behavior: contain; }
+  html.nav-locked body::after {
+    content: ""; position: fixed; inset: 0; z-index: calc(var(--z-header) - 1);
+    background: rgba(10, 17, 29, .6);
+  }
+}
+/* Nothing under a phone's clock or notch, even if the page is ever drawn
+   edge to edge (Valentine's rule): today the browser keeps it clear and
+   these insets are 0. */
+.site-header { padding-top: env(safe-area-inset-top, 0px); }
+.site-header .wrap, .site-footer .wrap {
+  padding-left: max(clamp(16px, 4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 32px), env(safe-area-inset-right, 0px));
+}
 
 /* ------------------------------------------------------------ hero */
 .hero { background: var(--navy-950); color: var(--on-dark-muted); position: relative; overflow: hidden; isolation: isolate; }
@@ -737,7 +755,7 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .social--light a:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
 
 /* ------------------------------------------------------------ footer */
-.site-footer { background: var(--navy-950); color: var(--on-dark-muted); font-size: .97rem; padding: clamp(64px, 8vw, 96px) 0 28px; position: relative; overflow: hidden; isolation: isolate; }
+.site-footer { background: var(--navy-950); color: var(--on-dark-muted); font-size: .97rem; padding: clamp(64px, 8vw, 96px) 0 calc(28px + env(safe-area-inset-bottom, 0px)); position: relative; overflow: hidden; isolation: isolate; }
 .site-footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6; }
 .site-footer::after { content: ""; position: absolute; right: -120px; bottom: -60px; width: 520px; height: 200px; z-index: -1; background: url("/assets/img/symbol-golden.webp") center / contain no-repeat; opacity: .05; }
 .site-footer a { color: var(--on-dark); text-decoration: none; }
@@ -847,6 +865,51 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .agr-done { border-color: var(--gold-line); }
 /* Deal agreement page (/deal-agreement/): the red draft stamp, as on the PDFs. */
 .agr-stamp { display: inline-block; margin: 0 0 14px; padding: 4px 10px; border: 2px solid #b3261e; border-radius: 6px; color: #b3261e; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; font-size: .9rem; }
+
+/* ------------------------------------------------------------ mobile and desktop pass
+   Valentine, 30 Nov 2026: "optimise user experience for mobile (priority)
+   and desktop". Measured at 360-430px, 768px, 1280px and 1920px. */
+
+/* Reach: on a touch screen every link and button is at least 44px tall. */
+.brand { min-height: 44px; }
+.text-link, .card-link { min-height: 44px; }
+.contact-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.contact-list a, .contact-list .v { font-size: clamp(1rem, 4.2vw, 1.15rem); }  /* the long sales@ address fits one line on a phone */
+.post-cats a { display: inline-block; padding: 12px 0; margin: -12px 0; }  /* taller tap area, same look */
+@media (max-width: 1060px), (pointer: coarse) {
+  .site-footer li { margin-bottom: 2px; }
+  .site-footer li a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .footer-contact li:has(> a) { align-items: center; }
+  .footer-contact li:has(> a) .ic { margin-top: 0; }
+  .chips li:has(> a) { padding: 0; }
+  .chips li > a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; }
+}
+
+/* Phones: the fixed header takes less of the screen, inner-page headings sit
+   a little higher so the first form box or button shows sooner, and running
+   text is never under 16px. */
+@media (max-width: 640px) {
+  :root { --header-h: 64px; }
+  .hero--page .wrap { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 28px); padding-bottom: 40px; }
+  .site-footer, .footer-legal { font-size: 1rem; }
+  .post-card p, .tile p, .package ul li, .facts span, .prose table { font-size: 1rem; }
+  .field label, .field .label, .field .hint, .field .error-text, .form-note, .legend-note { font-size: 1rem; }
+}
+/* The fixed header grows by the notch inset (above), so the page tops and the
+   phone menu allow for it too. */
+html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 1060px) { .nav { max-height: calc(100dvh - var(--header-h) - env(safe-area-inset-top, 0px)); } }
+@media (min-width: 641px) {
+  .hero--page .wrap { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(44px, 6vw, 84px)); }
+}
+.hero--photo .wrap { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(40px, 7vw, 88px)); }
+
+/* Reading: about 60-75 characters a line on a desktop screen (it was 90-100). */
+.lede { max-width: 34em; }
+details.faq .answer { max-width: 36em; }
+@media (min-width: 900px) {
+  .prose { font-size: 1.15rem; max-width: 35em; }
+}
 
 /* Print (and the privacy policy PDF, which is printed from its page):
    the document only, no menu, hero photo, footer or download box. */
