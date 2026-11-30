@@ -335,9 +335,12 @@ html.nav-locked { overflow: hidden; }
 .hero-card li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hero-card li::before { content: ""; position: absolute; left: 2px; top: 23px; width: 14px; height: 1px; background: var(--gold); }
 
-/* Hero entrance: the one authored load moment. */
+/* Hero entrance: the one authored load moment. Movement only: the heading
+   and lede are fully visible from the first paint (30 Nov 2026: fading
+   them in from nothing made the header logo the phone's largest paint and
+   held it back up to 2 s). */
 @media (prefers-reduced-motion: no-preference) {
-  .hero .wrap > *, .hero-copy > * { animation: rise .9s var(--ease) both; }
+  .hero .wrap > *, .hero-copy > * { animation: heroIn .9s var(--ease) both; }
   .hero-copy > *:nth-child(2) { animation-delay: .08s; }
   .hero-copy > *:nth-child(3) { animation-delay: .16s; }
   .hero-copy > *:nth-child(4) { animation-delay: .24s; }
@@ -345,6 +348,7 @@ html.nav-locked { overflow: hidden; }
   .hero-media img { animation: settle 2.4s var(--ease) both; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes heroIn { from { transform: translateY(12px); } to { transform: none; } }
 @keyframes settle { from { transform: scale(1.06); } to { transform: none; } }
 
 /* ------------------------------------------------------------ fact strip
