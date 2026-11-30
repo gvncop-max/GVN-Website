@@ -223,7 +223,7 @@ def header(active):
     return """<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="GVN Estate Invest home"><img src="/assets/img/logo-gold.webp" alt="GVN Estate Invest" width="560" height="119" fetchpriority="high"></a>
+    <a class="brand" href="/" aria-label="GVN Estate Invest home"><img src="/assets/img/logo-gold.webp" alt="GVN Estate Invest" width="560" height="119"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">%s%s<span>Menu</span></button>
     <nav id="site-nav" class="nav" aria-label="Main">
       %s
@@ -422,10 +422,6 @@ def page_html(meta, body):
     robots = '<meta name="robots" content="noindex, follow">\n' if meta.get("noindex") else ""
     extra_ld = meta.get("jsonld_extra", "") + page_ld(meta) + faq_ld(body)
     preload_img = meta.get("preload_img", "")
-    # The faint photo behind an inner page's heading is that page's largest
-    # paint on a phone (Lighthouse, 30 Nov 2026): fetch it with the CSS, not after.
-    if not preload_img and 'class="hero hero--page"' in body:
-        preload_img = '<link rel="preload" as="image" href="/assets/img/hero-texture.webp" fetchpriority="high">'
 
     head = """<title>%(title)s</title>
 <meta name="description" content="%(desc)s">
@@ -660,7 +656,7 @@ def build_blog():
 </div></section>"""
     body = hero % ("The Provenance Pulse", intro) + """
 <section class="section"><div class="wrap">%s<div class="post-grid">%s</div></div></section>""" % (
-        cat_nav(None), "".join(post_card(p, eager=i < 3) for i, p in enumerate(POSTS)))
+        cat_nav(None), "".join(post_card(p) for p in POSTS))
     blog_ld = {"@context": "https://schema.org", "@type": "Blog", "@id": SITE + "/provenance-pulse#blog",
                "name": "The Provenance Pulse", "url": SITE + "/provenance-pulse", "inLanguage": "en-GB",
                "publisher": {"@id": SITE + "/#organization"},
@@ -676,7 +672,7 @@ def build_blog():
         posts = [p for p in POSTS if slug in [c for c, _ in p["categories"]]]
         body = hero % (esc(name), "Articles from The Provenance Pulse filed under %s." % esc(name)) + """
 <section class="section"><div class="wrap">%s<div class="post-grid">%s</div></div></section>""" % (
-            cat_nav(slug), "".join(post_card(p, eager=i < 3) for i, p in enumerate(posts)))
+            cat_nav(slug), "".join(post_card(p) for p in posts))
         path = "/provenance-pulse/categories/" + slug
         write(path, page_html({"path": path, "nav": "pulse",
                                "title": "%s | The Provenance Pulse | GVN Estate Invest" % name,
