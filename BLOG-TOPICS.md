@@ -27,7 +27,7 @@ Valentine in a normal session.
 
 | Date | Status | Post | Topic in one line |
 |---|---|---|---|
-| 2026-12-01 | draft | electrical-safety-rules-eicr-staffordshire-landlords | Electrical safety amendment regs (SI 2026/1196) in force 30 Nov 2026: FI codes advisory, EICR under 5 years covers a new tenancy, BS 7671 A4, £40,000 penalty, Census private rented shares for Stoke/Staffs |
+| 2026-12-01 | live | electrical-safety-rules-eicr-staffordshire-landlords | Electrical safety amendment regs (SI 2026/1196) in force 30 Nov 2026: FI codes advisory, EICR under 5 years covers a new tenancy, BS 7671 A4, £40,000 penalty, Census private rented shares for Stoke/Staffs |
 | 2026-11-15 | live | budget-2026-property-income-tax-staffordshire-landlords | Budget 2026 property income tax 24/44/49% from April 2027, interest credit at 24%, Stoke worked example, frozen bands |
 | 2026-11-05 | live | bank-of-england-rate-rise-4-percent-staffordshire-landlords | Bank Rate 4% (5 Nov 2026), BTL stress test worked on a Stoke terrace, remortgage steps |
 | 2026-11-01 | live | renters-rights-act-phase-2-west-midlands-landlords | Landlord database, West Midlands first, Stoke/East Staffs local rules |
