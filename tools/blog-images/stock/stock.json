@@ -127,20 +127,6 @@
    "about": "High Street, Stone"
   },
   {
-   "id": "s3006565c",
-   "file": "s3006565c.webp",
-   "place": "Greengates Street, Tunstall",
-   "dhash": "3006565cfcfcb80f",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:Greengates Street, Tunstall - geograph.org.uk - 4508481.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Greengates_Street,_Tunstall_-_geograph.org.uk_-_4508481.jpg",
-   "author": "David Weston",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "Greengates Street, Tunstall"
-  },
-  {
    "id": "s434667a5",
    "file": "s434667a5.webp",
    "place": "Heathcote Street, Kidsgrove",
@@ -209,34 +195,6 @@
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
    "about": "Burton Bridge, Burton-upon-Trent, Staffs."
-  },
-  {
-   "id": "s830f3c73",
-   "file": "s830f3c73.webp",
-   "place": "Stafford, Mynors Street",
-   "dhash": "830f3c7315140b18",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:Stafford, Mynors Street - geograph.org.uk - 5168648.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Stafford,_Mynors_Street_-_geograph.org.uk_-_5168648.jpg",
-   "author": "Jonathan Hutchins",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "Stafford: Mynors Street"
-  },
-  {
-   "id": "s694b8120",
-   "file": "s694b8120.webp",
-   "place": "Terraced houses in Shobnall, Burton-upon-Trent",
-   "dhash": "694b8120a6200167",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:Terraced houses in Shobnall, Burton-upon-Trent - geograph.org.uk - 8210703.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Terraced_houses_in_Shobnall,_Burton-upon-Trent_-_geograph.org.uk_-_8210703.jpg",
-   "author": "Roger  D Kidd",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "Terraced houses in Shobnall, Burton-upon-Trent"
   },
   {
    "id": "s3986c123",
