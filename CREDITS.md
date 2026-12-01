@@ -61,6 +61,9 @@ has sold, and no caption says otherwise. The credit sits in the post itself
 | budget-2026-property-income-tax-staffordshire-landlords-cover.webp | Housing in Etruria, Stoke-on-Trent | Roger D Kidd (Geograph) | https://commons.wikimedia.org/wiki/File:Housing_in_Etruria,_Stoke-on-Trent_-_geograph.org.uk_-_6936168.jpg | Budget 2026 Landlord Tax Rise |
 | budget-2026-property-income-tax-staffordshire-landlords-1.webp | Houses in Newcastle-under-Lyme | Lewis Clarke (Geograph) | https://commons.wikimedia.org/wiki/File:Newcastle-under-Lyme,_Houses_-_geograph.org.uk_-_6292524.jpg | Budget 2026 Landlord Tax Rise |
 | budget-2026-property-income-tax-staffordshire-landlords-2.webp | Houses on Abbey Green Road, Leek | David Weston (Geograph) | https://commons.wikimedia.org/wiki/File:Houses_on_Abbey_Green_Road,_Leek_-_geograph.org.uk_-_6141415.jpg | Budget 2026 Landlord Tax Rise |
+| electrical-safety-rules-eicr-staffordshire-landlords-cover.webp | Greengates Street, Tunstall, Stoke-on-Trent | David Weston (Geograph) | https://commons.wikimedia.org/wiki/File:Greengates_Street,_Tunstall_-_geograph.org.uk_-_4508481.jpg | New EICR Rules From 30 November 2026 (draft) |
+| electrical-safety-rules-eicr-staffordshire-landlords-1.webp | Terraced houses in Shobnall, Burton upon Trent | Roger D Kidd (Geograph) | https://commons.wikimedia.org/wiki/File:Terraced_houses_in_Shobnall,_Burton-upon-Trent_-_geograph.org.uk_-_8210703.jpg | New EICR Rules From 30 November 2026 (draft) |
+| electrical-safety-rules-eicr-staffordshire-landlords-2.webp | Mynors Street, Stafford | Jonathan Hutchins (Geograph) | https://commons.wikimedia.org/wiki/File:Stafford,_Mynors_Street_-_geograph.org.uk_-_5168648.jpg | New EICR Rules From 30 November 2026 (draft) |
 
 From November 2026 every blog image is also recorded in
 `tools/blog-images/ledger.json` (source, author, licence, page, perceptual
