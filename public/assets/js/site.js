@@ -11,6 +11,10 @@ var LETTER_ENDPOINT = "https://bkgjoztepcdranhbaurx.supabase.co/functions/v1/lea
 (function () {
   "use strict";
 
+  /* iPhone Safari only shows the :active press ring (site.css) on pages that
+     listen for touches. The listener itself does nothing. */
+  document.addEventListener("touchstart", function () {}, { passive: true });
+
   /* ---- 1. Menu ---- */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");

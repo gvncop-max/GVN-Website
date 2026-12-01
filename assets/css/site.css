@@ -43,6 +43,9 @@
   --gold-deep: #7a5719;
   --gold-line: rgba(198, 161, 91, .3);
   --gold-wash: rgba(198, 161, 91, .12);
+  /* Focus and press ring: --gold-deep on cream, ivory and white; --gold on
+     the navy areas (set below). Both are over 5:1 against their ground. */
+  --focus: var(--gold-deep);
   --ok: #1d6b3a;
   --err: #a12a1f;
   --r: 14px;
@@ -82,7 +85,20 @@ img { max-width: 100%; height: auto; display: block; }
 svg.ic { width: 1.25em; height: 1.25em; flex-shrink: 0; display: inline-block; vertical-align: -.2em; }
 a { color: var(--gold-deep); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color .2s var(--ease); }
 a:hover { color: var(--ink); }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+/* Click, tap and keyboard highlight (Valentine's design rule, 1 Dec 2026:
+   "round edges like the buttons", in our own colour). The phone's own tap
+   box is square and blue-grey, so it is switched off everywhere and the
+   press (:active) and keyboard (:focus-visible) states draw one ring in the
+   brand gold. An outline follows the element's own border-radius, so every
+   pill, card and box keeps its shape; anything focusable with no radius of
+   its own gets a small one here. */
+html, body, a, button, input, select, textarea, summary, label, [role="button"], [tabindex] { -webkit-tap-highlight-color: transparent; }
+:where(a, button, summary) { border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:where(a[href], button, summary, [role="button"]):active { outline: 2px solid var(--focus); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }  /* headings script moves focus to, not controls */
+.skip, .site-header, .hero, .section--dark, .section--deep, .cta-band, .site-footer, .agr-bank { --focus: var(--gold); }
+.form-card, .notice, .trust, .agr-card { --focus: var(--gold-deep); }  /* light boxes, wherever they sit */
 h1, h2, h3, h4 {
   font-family: var(--serif);
   /* Bodoni Moda's display cut (opsz 96, which "auto" picks at heading
@@ -215,7 +231,7 @@ input, textarea { caret-color: var(--gold-deep); }
   .site-header.is-solid { background: rgba(10, 17, 29, .82); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
 }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: var(--header-h); }
-.brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+.brand { display: inline-flex; align-items: center; flex-shrink: 0; border-radius: var(--r-sm); }
 .brand img { width: 196px; height: auto; }
 @media (max-width: 420px) { .brand img { width: 164px; } }
 .nav { display: flex; align-items: center; gap: 2px; }
@@ -249,7 +265,7 @@ input, textarea { caret-color: var(--gold-deep); }
     padding: 12px clamp(16px, 4vw, 32px) 28px; border-bottom: 1px solid var(--gold-line);
   }
   .nav.is-open { display: flex; }
-  .nav a:not(.btn) { font-family: var(--serif); font-size: 1.45rem; padding: 14px 2px; border-bottom: 1px solid rgba(255, 255, 255, .07); border-radius: 0; }
+  .nav a:not(.btn) { font-family: var(--serif); font-size: 1.45rem; padding: 14px 2px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
   .nav a:not(.btn)::after { display: none; }
   .nav .btn { margin: 20px 0 0; }
   .site-header .wrap { position: relative; }
@@ -568,7 +584,7 @@ tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 .faq-group h3 { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-deep); margin: 0 0 8px; }
 details.faq { border-bottom: 1px solid var(--line); }
 details.faq summary {
-  cursor: pointer; padding: 22px 56px 22px 0; list-style: none; position: relative;
+  cursor: pointer; padding: 22px 56px 22px 0; list-style: none; position: relative; border-radius: var(--r-sm);
   font-family: var(--serif); font-size: clamp(1.15rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.35; color: var(--ink);
   transition: color .2s var(--ease);
 }
@@ -632,7 +648,7 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .field select { background-image: linear-gradient(45deg, transparent 50%, var(--gold-deep) 50%), linear-gradient(135deg, var(--gold-deep) 50%, transparent 50%); background-position: calc(100% - 21px) 22px, calc(100% - 16px) 22px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 44px; }
 .field textarea { min-height: 150px; resize: vertical; }
 .field input:hover, .field select:hover, .field textarea:hover { border-color: #a99a7f; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold-deep); outline: none; box-shadow: 0 0 0 4px rgba(198, 161, 91, .28); }
+.field input:not([type="checkbox"]):focus, .field select:focus, .field textarea:focus, .agr-cancel-p textarea:focus { border-color: var(--gold-deep); outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
 .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--err); box-shadow: 0 0 0 3px rgba(161, 42, 31, .12); }
 .field .hint { font-size: .88rem; color: var(--muted); margin-top: 7px; }
 .field .error-text { font-size: .88rem; color: var(--err); margin-top: 7px; font-weight: 600; }
@@ -643,6 +659,18 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .check-grid .check:hover { border-color: var(--gold); }
 .check-grid .check:has(input:checked) { border-color: var(--gold-deep); background: var(--gold-wash); }
 .check-grid .check input { margin: 0; width: 18px; height: 18px; }
+/* The pill is what the eye sees, so the ring goes round the pill, not the
+   small box inside it. Same for the link chips (the pill is the <li>). */
+/* A tick box keeps the browser's own drawing, which ignores border-radius, so
+   its ring would be square: the ring goes round the whole rounded label
+   (box and words) instead. */
+.check, .agr-check { border-radius: var(--r-sm); }
+.check:active, .agr-check:active { outline: 2px solid var(--focus); outline-offset: 3px; }
+@supports selector(:has(*)) {
+  .check:has(input:focus-visible), .agr-check:has(input:focus-visible),
+  .chips li:has(> a:focus-visible), .chips li:has(> a:active) { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .check input:focus-visible, .agr-check input:focus-visible, .chips li > a:focus-visible, .chips li > a:active { outline: none; }
+}
 .file-input { display: block; width: 100%; padding: 14px; border: 1px dashed #b9ab92; border-radius: var(--r-sm); background: #fff; font: inherit; color: var(--muted); }
 .file-input::file-selector-button { font: 600 .9rem var(--sans); color: var(--on-dark); background: var(--navy-900); border: 0; border-radius: 999px; padding: 9px 18px; margin-right: 14px; cursor: pointer; transition: background-color .2s var(--ease); }
 .file-input::file-selector-button:hover { background: var(--navy-700); }
@@ -718,8 +746,13 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
   .post-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(18, 26, 40, .06), 0 14px 18px -12px rgba(18, 26, 40, .3); }
   .post-card:hover img { transform: scale(1.04); }
 }
-.post-card:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
-.post-card :focus-visible { outline: none; }
+/* The whole card is the link (the title's ::after covers it), so the ring goes
+   round the card, not the title text. Older browsers without :has keep the
+   ring on the link itself. */
+@supports selector(:has(*)) {
+  .post-card:has(a:focus-visible), .post-card:has(a:active) { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .post-card a:focus-visible, .post-card a:active { outline: none; }
+}
 .meta { font-size: .86rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .meta time { color: var(--gold-deep); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; }
 .section--dark .post-card, .section--deep .post-card { background: var(--navy-850); border-color: rgba(230, 207, 152, .14); box-shadow: none; }
@@ -811,7 +844,7 @@ legend { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.45rem); lin
 .trust-list li { flex: none; }
 .trust-list a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; border-radius: 6px; opacity: .92; transition: opacity .2s; }
 .trust-list a:hover, .trust-list a:focus-visible { opacity: 1; }
-.trust-list a:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 6px; }
+.trust-list a:focus-visible, .trust-list a:active { outline-offset: 6px; }
 .trust-list img { display: block; height: 44px; width: auto; }
 .trust-mark { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .trust-mark .ic { width: 34px; height: 34px; flex: none; color: var(--gold-deep); }
