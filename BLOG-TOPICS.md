@@ -21,7 +21,7 @@ Valentine in a normal session.
   counts added as an update section (15 Dec). Next ONS labour market release
   19 Jan 2027; the rents table and chart are still the October releases.
 - Awaab's Law for private landlords: update when the consultation response is
-  published (consultation closed 18 Dec 2026) and step 7 (respond by 18 Dec)
+  published (consultation closes 18 Dec 2026) and step 7 (respond by 18 Dec)
   once it has passed.
 
 ## Covered (newest first; the agent adds a line for each draft)
