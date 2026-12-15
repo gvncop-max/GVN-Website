@@ -64,6 +64,9 @@ has sold, and no caption says otherwise. The credit sits in the post itself
 | electrical-safety-rules-eicr-staffordshire-landlords-cover.webp | Greengates Street, Tunstall, Stoke-on-Trent | David Weston (Geograph) | https://commons.wikimedia.org/wiki/File:Greengates_Street,_Tunstall_-_geograph.org.uk_-_4508481.jpg | New EICR Rules From 30 November 2026 |
 | electrical-safety-rules-eicr-staffordshire-landlords-1.webp | Terraced houses in Shobnall, Burton upon Trent | Roger D Kidd (Geograph) | https://commons.wikimedia.org/wiki/File:Terraced_houses_in_Shobnall,_Burton-upon-Trent_-_geograph.org.uk_-_8210703.jpg | New EICR Rules From 30 November 2026 |
 | electrical-safety-rules-eicr-staffordshire-landlords-2.webp | Mynors Street, Stafford | Jonathan Hutchins (Geograph) | https://commons.wikimedia.org/wiki/File:Stafford,_Mynors_Street_-_geograph.org.uk_-_5168648.jpg | New EICR Rules From 30 November 2026 |
+| awaabs-law-private-landlords-staffordshire-cover.webp | Mortyn Terrace off Shobnall Road, Burton upon Trent | Ian S (Geograph) | https://commons.wikimedia.org/wiki/File:Mortyn_Terrace_off_Shobnall_Road,_Burton_upon_Trent_-_geograph.org.uk_-_7109264.jpg | Awaab's Law for Private Landlords (draft) |
+| awaabs-law-private-landlords-staffordshire-1.webp | Heathcote Street, Kidsgrove | Geoff Pick (Geograph) | https://commons.wikimedia.org/wiki/File:Heathcote_Street,_Kidsgrove_-_geograph.org.uk_-_2390384.jpg | Awaab's Law for Private Landlords (draft) |
+| awaabs-law-private-landlords-staffordshire-3.webp | Leonard Street, Leek | David Weston (Geograph) | https://commons.wikimedia.org/wiki/File:Leonard_Street,_Leek,_Staffordshire-geograph-4083567-by-David-Weston.jpg | Awaab's Law for Private Landlords (draft) |
 
 From November 2026 every blog image is also recorded in
 `tools/blog-images/ledger.json` (source, author, licence, page, perceptual
