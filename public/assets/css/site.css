@@ -237,6 +237,10 @@ input, textarea { caret-color: var(--gold-deep); }
 }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: var(--header-h); }
 .brand { display: inline-flex; align-items: center; flex-shrink: 0; border-radius: var(--r-sm); }
+/* Valentine, 16 Dec 2026: the logo "does not need to border highlight when
+   clicked, it should just go to home". No press ring on click or tap; the
+   keyboard ring (:focus-visible above) stays, even while Enter is held. */
+.brand:active:not(:focus-visible) { outline: none; }
 .brand img { width: 196px; height: auto; }
 @media (max-width: 420px) { .brand img { width: 164px; } }
 .nav { display: flex; align-items: center; gap: 2px; }
