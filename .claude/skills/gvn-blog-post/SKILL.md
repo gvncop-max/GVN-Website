@@ -156,6 +156,12 @@ then the body HTML (h2/h3, p, ul, ol, figure, table, details.faq). Tags: 4-8,
 the phrases people search, only ones the post covers. Categories come from
 CATEGORIES in build.py.
 
+Headings (the title, h2, h3, FAQ questions) are set in Bodoni. If one has a
+spaced en dash, put a no-break space before it so the dash never starts a
+line on its own (16 Dec 2026): in the body HTML write `word&nbsp;&ndash; word`;
+in the JSON `title` write `word\u00a0\u2013 word` (the build escapes `&` in
+titles, so an entity there would show as text). Hyphenated words need nothing.
+
 The build adds the schema itself: BlogPosting (author = Valentine's Person
 node shared with valentinegrey.me, every image, keywords, word count,
 citations from the outbound links, places), FAQPage from the FAQ, the
