@@ -486,7 +486,13 @@ html.nav-locked { overflow: hidden; }
 .framed { position: relative; }
 .framed::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border: 1px solid var(--gold); border-radius: var(--r); z-index: 0; opacity: .6; }
 .framed > * { position: relative; z-index: 1; }
-@media (max-width: 520px) { .framed::before { inset: 12px -10px -12px 10px; } }
+/* One column (phones, tablets): the frame's sideways offset is taken inside
+   the box (card narrower by the offset, frame flush with the box's right
+   edge), so card + frame sit centred in the page gutter like every other
+   block. Same offset, same look; two-column desktop keeps the overhang.
+   Valentine, 16 Dec 2026: "space on both sides not equal". */
+@media (max-width: 860px) { .framed { padding-right: 18px; } .framed::before { right: 0; } }
+@media (max-width: 520px) { .framed { padding-right: 10px; } .framed::before { inset: 12px 0 -12px 10px; } }
 .caption { font-size: .92rem; color: var(--muted); margin-top: 18px; line-height: 1.55; }
 
 /* ------------------------------------------------------------ process timeline (home, horizontal) */
