@@ -70,7 +70,7 @@ body {
   /* Inherited by every Bodoni use (headings, fact numbers, nav, card numbers);
      Hanken has no opsz axis, so it ignores this. See h1-h4 below. */
   font-optical-sizing: none;
-  font-variation-settings: "opsz" 24;
+  font-variation-settings: "opsz" 18;
   background: var(--cream);
   color: var(--text);
   font-family: var(--sans);
@@ -104,9 +104,14 @@ h1, h2, h3, h4 {
   /* Bodoni Moda's display cut (opsz 96, which "auto" picks at heading
      sizes) has hairline strokes and loose spacing that read as broken
      kerning on screen. A fixed text-weight cut keeps the high contrast
-     but sets tight and sturdy. */
+     but sets tight and sturdy.
+     18, not 24: Chrome on Android (and ChromeOS/Linux) hints text with
+     FreeType's autohinter, which erases Bodoni's horizontal hairlines at
+     opsz 23 and up (hyphen, en dash, crossbars of e/f/t, serifs) below
+     about 118 device px: the "missing dash" on Oppo/TCL phones, 16 Dec
+     2026. Tested clean at 18 for 16-200 px; do not raise it. */
   font-optical-sizing: none;
-  font-variation-settings: "opsz" 24;
+  font-variation-settings: "opsz" 18;
   font-weight: 500;
   line-height: 1.1;
   color: var(--ink);
