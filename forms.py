@@ -120,14 +120,14 @@ FORMS = {
 
     "vendor_lead": {
         "email": "propertysales@gvnestateinvest.com",
-        "title": "Your Property's Free Appraisal and Cash Offer",
-        "intro": "Fill out this quick form. All information is confidential.",
+        "title": "Your Property's Free Appraisal",
+        "intro": "Fill out this quick form. We will contact you within 72 hours.",
         "page": "/sellmyhome",
         "origin": "Wix 'Sell my Home Form' (id fcd3d024…) on /sellmyhome. Success text from the Wix pop-up 'property sale thanks' (popup-cf17t).",
         "submit": "Submit",
         "success": "Thank you. Taking you to the next step now…",
         "redirect": "/sellmyhome/thank-you",
-        "note": "\U0001F512 We never share your details. Privacy Guaranteed.",
+        "note": "\U0001F512 Your privacy matters. Our Privacy and Cookie Policy explains how we use your details.",
         "fieldsets": [
             {"legend": None, "fields": [
                 {"label": "Full name", "type": "text", "required": True, "auto": "name", "placeholder": "Enter your full name", "full": True},

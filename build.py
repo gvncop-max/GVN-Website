@@ -360,7 +360,7 @@ SERVICES_LD = [
     ("Bold Investor Package", "/bold-investor-blueprint-handsfree-service",
      "Property sourcing and vetted lettings management."),
     ("Sell your house fast", "/sellmyhome",
-     "A cash offer for your Staffordshire house, or a matched buyer, completing on your timeline."),
+     "A free appraisal of your Staffordshire house, with a cash offer if we can make one, or help finding a buyer."),
 ]
 
 

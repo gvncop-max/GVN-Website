@@ -84,7 +84,7 @@ Every form posts JSON with `fetch` to https://bkgjoztepcdranhbaurx.supabase.co/f
 | `Email` | Email | email | yes | - |
 | `Phone` | Phone | tel | yes | - |
 
-## `vendor_lead` - Your Property's Free Appraisal and Cash Offer
+## `vendor_lead` - Your Property's Free Appraisal
 
 - **Page:** `/sellmyhome`
 - **Came from:** Wix 'Sell my Home Form' (id fcd3d024…) on /sellmyhome. Success text from the Wix pop-up 'property sale thanks' (popup-cf17t).
