@@ -1,20 +1,6 @@
 {
  "photos": [
   {
-   "id": "s873f7316",
-   "file": "s873f7316.webp",
-   "place": "Longton Market, Stoke-on-Trent",
-   "dhash": "873f73163a723337",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:Longton Market, Stoke-on-Trent.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Longton_Market,_Stoke-on-Trent.jpg",
-   "author": "Rept0n1x",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "Longton Market, Stoke-on-Trent, England."
-  },
-  {
    "id": "s31943271",
    "file": "s31943271.webp",
    "place": "Newcastle-under-Lyme, houses under construction",
@@ -97,20 +83,6 @@
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "about": "Town Centre, Uttoxeter"
-  },
-  {
-   "id": "s8707a7b6",
-   "file": "s8707a7b6.webp",
-   "place": "High Street, Stone",
-   "dhash": "8707a7b62426070f",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:High Street, Stone - geograph.org.uk - 6272752.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:High_Street,_Stone_-_geograph.org.uk_-_6272752.jpg",
-   "author": "Bill Boaden",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "High Street, Stone"
   },
   {
    "id": "s0a041d39",
@@ -209,20 +181,6 @@
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
    "about": "Canalside housing and bottle kilns, Stoke-on-Trent"
-  },
-  {
-   "id": "s0e332d26",
-   "file": "s0e332d26.webp",
-   "place": "Housing in Monsal Grove, Northwood, Stoke-on-Trent",
-   "dhash": "0e332d2623bb430b",
-   "stocked": "2026-11-05",
-   "source": "commons",
-   "source_id": "File:Housing in Monsal Grove, Northwood, Stoke-on-Trent - geograph.org.uk - 5579831.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Housing_in_Monsal_Grove,_Northwood,_Stoke-on-Trent_-_geograph.org.uk_-_5579831.jpg",
-   "author": "Roger  Kidd",
-   "licence": "CC BY-SA 2.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "about": "Housing in Monsal Grove, Northwood, Stoke-on-Trent"
   },
   {
    "id": "s351e3e36",

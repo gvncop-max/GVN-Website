@@ -28,6 +28,7 @@ Valentine in a normal session.
 
 | Date | Status | Post | Topic in one line |
 |---|---|---|---|
+| 2027-01-01 | draft | landlord-key-dates-2027-staffordshire | 2027 key dates: West Midlands database deadline 14 Mar 2027, BoE 5-4 hold at 4% (17 Dec 2026, next 4 Feb), 24/44/49% property income rates and MTD over £30,000 from 6 Apr 2027, first MTD update 7 Aug, Stoke HMO Article 4 (23 Oct 2026, awaiting confirmation) and proposed additional licensing, Awaab's Law consultation closed 31 Dec 2026 |
 | 2026-12-15 | live (approved by Valentine, 15 Dec 2026: he told the blog agent to push it live) | awaabs-law-private-landlords-staffordshire | Awaab's Law extension to private rentals: GOV.UK consultation (closes 31 Dec 2026, extended from 18 Dec), proposed timescales, 2027 earliest / 2028-2030 assumed phases, EHS 2024 damp 10% PRS, VOA pre-1919 housing shares for Stoke/Staffs districts |
 | 2026-12-01 | live | electrical-safety-rules-eicr-staffordshire-landlords | Electrical safety amendment regs (SI 2026/1196) in force 30 Nov 2026: FI codes advisory, EICR under 5 years covers a new tenancy, BS 7671 A4, £40,000 penalty, Census private rented shares for Stoke/Staffs |
 | 2026-11-15 | live | budget-2026-property-income-tax-staffordshire-landlords | Budget 2026 property income tax 24/44/49% from April 2027, interest credit at 24%, Stoke worked example, frozen bands |

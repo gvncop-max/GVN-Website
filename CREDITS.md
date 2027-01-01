@@ -67,6 +67,9 @@ has sold, and no caption says otherwise. The credit sits in the post itself
 | awaabs-law-private-landlords-staffordshire-cover.webp | Mortyn Terrace off Shobnall Road, Burton upon Trent | Ian S (Geograph) | https://commons.wikimedia.org/wiki/File:Mortyn_Terrace_off_Shobnall_Road,_Burton_upon_Trent_-_geograph.org.uk_-_7109264.jpg | Awaab's Law for Private Landlords |
 | awaabs-law-private-landlords-staffordshire-1.webp | Heathcote Street, Kidsgrove | Geoff Pick (Geograph) | https://commons.wikimedia.org/wiki/File:Heathcote_Street,_Kidsgrove_-_geograph.org.uk_-_2390384.jpg | Awaab's Law for Private Landlords |
 | awaabs-law-private-landlords-staffordshire-3.webp | Leonard Street, Leek | David Weston (Geograph) | https://commons.wikimedia.org/wiki/File:Leonard_Street,_Leek,_Staffordshire-geograph-4083567-by-David-Weston.jpg | Awaab's Law for Private Landlords |
+| landlord-key-dates-2027-staffordshire-cover.webp | Longton Market, Stoke-on-Trent | Rept0n1x | https://commons.wikimedia.org/wiki/File:Longton_Market,_Stoke-on-Trent.jpg | Key Dates for Landlords in 2027 |
+| landlord-key-dates-2027-staffordshire-1.webp | Housing in Monsal Grove, Northwood, Stoke-on-Trent | Roger Kidd (Geograph) | https://commons.wikimedia.org/wiki/File:Housing_in_Monsal_Grove,_Northwood,_Stoke-on-Trent_-_geograph.org.uk_-_5579831.jpg | Key Dates for Landlords in 2027 |
+| landlord-key-dates-2027-staffordshire-2.webp | High Street, Stone | Bill Boaden (Geograph) | https://commons.wikimedia.org/wiki/File:High_Street,_Stone_-_geograph.org.uk_-_6272752.jpg | Key Dates for Landlords in 2027 |
 
 From November 2026 every blog image is also recorded in
 `tools/blog-images/ledger.json` (source, author, licence, page, perceptual

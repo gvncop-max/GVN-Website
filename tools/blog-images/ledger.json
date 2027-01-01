@@ -947,6 +947,48 @@
    "dhash": "84b0f0d0f0f2f280",
    "source": "gvn",
    "source_id": "/assets/img/blog/awaabs-law-private-landlords-staffordshire-2-m.webp"
+  },
+  {
+   "file": "/assets/img/blog/landlord-key-dates-2027-staffordshire-2.webp",
+   "kind": "photo",
+   "post": "landlord-key-dates-2027-staffordshire",
+   "added": "2027-01-01",
+   "dhash": "8707a7b62426070f",
+   "source": "commons",
+   "source_id": "File:High Street, Stone - geograph.org.uk - 6272752.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:High_Street,_Stone_-_geograph.org.uk_-_6272752.jpg",
+   "author": "Bill Boaden",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "about": "High Street, Stone"
+  },
+  {
+   "file": "/assets/img/blog/landlord-key-dates-2027-staffordshire-cover.webp",
+   "kind": "photo",
+   "post": "landlord-key-dates-2027-staffordshire",
+   "added": "2027-01-01",
+   "dhash": "873f73163a723337",
+   "source": "commons",
+   "source_id": "File:Longton Market, Stoke-on-Trent.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Longton_Market,_Stoke-on-Trent.jpg",
+   "author": "Rept0n1x",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "about": "Longton Market, Stoke-on-Trent, England."
+  },
+  {
+   "file": "/assets/img/blog/landlord-key-dates-2027-staffordshire-1.webp",
+   "kind": "photo",
+   "post": "landlord-key-dates-2027-staffordshire",
+   "added": "2027-01-01",
+   "dhash": "0e332d2623bb4309",
+   "source": "commons",
+   "source_id": "File:Housing in Monsal Grove, Northwood, Stoke-on-Trent - geograph.org.uk - 5579831.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Housing_in_Monsal_Grove,_Northwood,_Stoke-on-Trent_-_geograph.org.uk_-_5579831.jpg",
+   "author": "Roger  Kidd",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "about": "Housing in Monsal Grove, Northwood, Stoke-on-Trent"
   }
  ]
 }
